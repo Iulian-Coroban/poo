@@ -1,5 +1,6 @@
 #define HARDWARE_H
 
+#include<vector>
 #include <string>
 
 class Componenta
@@ -15,7 +16,7 @@ class Componenta
     //constructori:
     Componenta();
     Componenta(std::string n, std::string prod, float p, std::string t, int c);
-    Componenta(Componenta& data);
+    Componenta(const Componenta& data);
     Componenta& operator=(const Componenta& data);
     ~Componenta();
 
@@ -34,6 +35,28 @@ class Componenta
 
 };
 
+
+class Calculator {
+    std::string numeProiect;
+    std::vector<Componenta> piese;
+    int putereSursaWati;
+    float pretAsamblare;
+
+public:
+    Calculator();
+    Calculator(std::string nume, int sursa, float manopera = 100.0);
+    Calculator(const Calculator& altul);
+    Calculator& operator=(const Calculator& altul);
+    ~Calculator();
+
+    //metode
+    void adaugaPiesa(const Componenta& p);
+    float calculeazaPretTotal() const;
+    void afiseazaRaportConsum() const;
+
+    //afisare 
+    friend std::ostream& operator<<(std::ostream& os, const Calculator& calc);
+};
 
 
 

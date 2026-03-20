@@ -36,7 +36,7 @@ Componenta& Componenta::operator=(const Componenta& data)
     return *this;
 }
 
-Componenta::Componenta(Componenta& data)
+Componenta::Componenta(const Componenta& data)
 {
     this->nume = data.nume;
     this->producator = data.producator;
@@ -66,3 +66,76 @@ std::ostream& operator<<(std::ostream& os, const Componenta& c)
     
     return os;
 }
+
+//getere
+
+float Componenta::getPret() const { return this->pret; }
+
+int Componenta::getConsum() const { return this->consum_energetic; }
+
+std::string Componenta::getTip() const { return this->tip; }
+
+//metode diverse
+
+void Componenta::modificaPret(float pretNou) { this->pret = pretNou; }
+
+bool Componenta::verificaCompatibilitateSursa(int putereSursa) const
+{ 
+    if(this->consum_energetic <= 5) //declaram consumul ca fiind unul neglijabil
+        return true;
+    
+    return (this->consum_energetic * 2 < putereSursa) ? true : false;
+    
+}
+
+
+
+//metode clasa Calculator
+
+
+Calculator::Calculator()
+    :numeProiect("Necunoscut"), piese({}), putereSursaWati(0),pretAsamblare(0) {}
+
+Calculator::Calculator(std::string nume, int sursa, float manopera = 100.0)
+    :numeProiect(nume), putereSursaWati(sursa), pretAsamblare(manopera) {}
+
+Calculator::Calculator(const Calculator& altul)
+{
+    this->numeProiect = altul.numeProiect;
+    this->piese = altul.piese;
+    this->putereSursaWati = altul.putereSursaWati;
+    this->pretAsamblare = altul.pretAsamblare;
+}
+
+Calculator& Calculator::operator=(const Calculator& altul)
+{
+    if (this == &altul)
+    {
+        return *this;
+    }
+
+    this->numeProiect = altul.numeProiect;
+    this->piese = altul.piese;
+    this->putereSursaWati = altul.putereSursaWati;
+    this->pretAsamblare = altul.pretAsamblare; 
+    
+    return *this;
+}
+
+Calculator::~Calculator() {}
+
+
+//getere
+
+void Calculator::adaugaPiesa (const Componenta &p) { this->piese.push_back(p); }
+
+float Calculator::calculeazaPretTotal() const
+{
+    float sumTotal = 0;
+    for(Componenta comp : this->piese)
+    {
+        sumTotal+=comp.getPret();
+    }
+    return sumTotal;
+}
+
