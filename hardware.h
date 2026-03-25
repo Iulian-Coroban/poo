@@ -1,5 +1,7 @@
+#ifndef HARDWARE_H
 #define HARDWARE_H
 
+#include <iostream>
 #include<vector>
 #include <string>
 
@@ -52,11 +54,43 @@ public:
     //metode
     void adaugaPiesa(const Componenta& p);
     float calculeazaPretTotal() const;
-    void afiseazaRaportConsum() const;
+    float raportConsum() const;
 
     //afisare 
     friend std::ostream& operator<<(std::ostream& os, const Calculator& calc);
 };
 
+class ServiceSistem
+{
+    std::string numeClient;
+    int durataGarantieiLuni;
+    float costDiagnosticare;
+    std::vector<std::string> istoricInterveintii;
+    
+    public:
+        ServiceSistem();
+        ServiceSistem(std::string nume, int garantie, float pretdiag, std::vector<std::string> istoric);
+        ServiceSistem(const ServiceSistem& alt);
+        ServiceSistem& operator=(const ServiceSistem& alt);
+        ~ServiceSistem();
+
+        //getere
+
+        std::string getNumeClient() const;
+        int getDurataGarantie() const;
+        float getCostDiagnosticare() const;
+        std::vector<std::string> getIstoricInterventii() const;
+
+        //diverse
+
+        void inregistreazaDefect(std::string defect);
+        float costReparatie(const Calculator& calc) const;
+
+        //afisare
+
+        friend std::ostream& operator<<(std::ostream& os, const ServiceSistem& s);
+        
+};
 
 
+#endif

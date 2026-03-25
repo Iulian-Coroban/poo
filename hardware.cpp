@@ -14,7 +14,7 @@ Componenta::Componenta(std::string n, std::string prod, float p, std::string t, 
         {
             this->pret = 0;
         }
-        if(this->consum_energetic)
+        if(this->consum_energetic < 0)
         {
             this->consum_energetic = 0;
         }
@@ -47,14 +47,7 @@ Componenta::Componenta(const Componenta& data)
 
 Componenta::~Componenta(){}
 
-float Componenta::getPret() const { return this->pret; }
-int Componenta::getConsum() const { return this->consum_energetic; }
-std::string Componenta::getTip() const { return this->tip; }
-
-void Componenta::modificaPret(float pretNou) { this->pret = pretNou; }
-bool Componenta::verificaCompatibilitateSursa(int putereSursa) const { return( this->consum_energetic <= putereSursa ); }
-
-std::ostream& operator<<(std::ostream& os, const Componenta& c) 
+std::ostream& operator<<(std::ostream &os, const Componenta& c) 
 {
     os << "--------------------------------\n"
        << "Tip:         " << c.tip << "\n"
@@ -96,10 +89,10 @@ bool Componenta::verificaCompatibilitateSursa(int putereSursa) const
 Calculator::Calculator()
     :numeProiect("Necunoscut"), piese({}), putereSursaWati(0),pretAsamblare(0) {}
 
-Calculator::Calculator(std::string nume, int sursa, float manopera = 100.0)
+Calculator::Calculator(std::string nume, int sursa, float manopera)
     :numeProiect(nume), putereSursaWati(sursa), pretAsamblare(manopera) {}
 
-Calculator::Calculator(const Calculator& altul)
+Calculator::Calculator(const Calculator &altul)
 {
     this->numeProiect = altul.numeProiect;
     this->piese = altul.piese;
@@ -131,11 +124,138 @@ void Calculator::adaugaPiesa (const Componenta &p) { this->piese.push_back(p); }
 
 float Calculator::calculeazaPretTotal() const
 {
-    float sumTotal = 0;
-    for(Componenta comp : this->piese)
+    float sumTotal = this->pretAsamblare;
+    for(const Componenta &comp : this->piese)
     {
         sumTotal+=comp.getPret();
     }
     return sumTotal;
 }
 
+
+float Calculator::raportConsum() const
+{
+    if(putereSursaWati == 0)
+        return 0.0f;
+
+    float raport = 0.0;
+    for(const Componenta& comp : piese)
+    {
+        raport+=comp.getConsum();
+    }
+
+    return raport/this->putereSursaWati;
+}
+
+std::ostream& operator<<(std::ostream& os, const Calculator& calc) 
+{
+    os << "Calculator: " << calc.numeProiect << "\n"
+       << "Sursa: " << calc.putereSursaWati << "W\n"
+       << "Piese:\n";
+    for(const auto& p : calc.piese) {
+        os << p << "\n";
+    }
+    os << "Pret Total: " << calc.calculeazaPretTotal() << " RON";
+    return os;
+}
+
+//metode clasa ServiceSistem
+
+
+//constructori
+
+ServiceSistem::ServiceSistem()
+    : numeClient("Necunoscut"), durataGarantieiLuni(0), costDiagnosticare(0.0), istoricInterveintii({}) {}
+
+ServiceSistem::ServiceSistem(std::string nume, int garantie, float pretdiag, std::vector<std::string> istoric)
+    : numeClient(nume), durataGarantieiLuni(garantie), costDiagnosticare(pretdiag), istoricInterveintii(istoric)
+{
+    if(this->durataGarantieiLuni < 0)
+    {
+        this->durataGarantieiLuni = 0;
+    }
+    if(this->costDiagnosticare < 0)
+    {
+        this->costDiagnosticare = 0;
+    }
+}
+
+ServiceSistem::ServiceSistem(const ServiceSistem& alt)
+{
+    this->numeClient = alt.numeClient;
+    this->durataGarantieiLuni = alt.durataGarantieiLuni;
+    this->costDiagnosticare = alt.costDiagnosticare;
+    this->istoricInterveintii = alt.istoricInterveintii;
+}
+
+ServiceSistem& ServiceSistem::operator=(const ServiceSistem& alt)
+{
+    if(this == &alt)
+    {
+        return *this;
+    }
+
+    this->numeClient = alt.numeClient;
+    this->durataGarantieiLuni = alt.durataGarantieiLuni;
+    this->costDiagnosticare = alt.costDiagnosticare;
+    this->istoricInterveintii = alt.istoricInterveintii;
+
+    return *this;
+}
+
+ServiceSistem::~ServiceSistem() {}
+
+
+//getere
+
+std::string ServiceSistem::getNumeClient() const { return this->numeClient; }
+
+int ServiceSistem::getDurataGarantie() const { return this->durataGarantieiLuni; }
+
+float ServiceSistem::getCostDiagnosticare() const { return this->costDiagnosticare; }
+
+std::vector<std::string> ServiceSistem::getIstoricInterventii() const { return this->istoricInterveintii; }
+
+//diverse metode
+
+void ServiceSistem::inregistreazaDefect(std::string defect)
+{
+    this->istoricInterveintii.push_back(defect);
+}
+
+float ServiceSistem::costReparatie(const Calculator& calc) const
+{
+    if(this->durataGarantieiLuni > 0)
+    {
+        return this->costDiagnosticare;
+    }
+    
+    return this->costDiagnosticare + (calc.calculeazaPretTotal() * 0.1f);
+}
+
+//supraincarcare operator afisare
+
+std::ostream& operator<<(std::ostream& os, const ServiceSistem& s)
+{
+    os << "====================================\n"
+       << "FISA SERVICE - Client: " << s.numeClient << "\n"
+       << "Garantie ramasa: " << s.durataGarantieiLuni << " luni\n"
+       << "Taxa Diagnosticare: " << s.costDiagnosticare << " RON\n"
+       << "------------------------------------\n"
+       << "Istoric Interventii:\n";
+
+    if(s.istoricInterveintii.empty())
+    {
+        os << "  (Nicio interventie inregistrata)\n";
+    }
+    else
+    {
+        for(size_t i = 0; i < s.istoricInterveintii.size(); ++i)
+        {
+            os << "  " << i + 1 << ". " << s.istoricInterveintii[i] << "\n";
+        }
+    }
+    os << "====================================";
+    
+    return os;
+}
