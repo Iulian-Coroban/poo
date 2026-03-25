@@ -165,10 +165,10 @@ std::ostream& operator<<(std::ostream& os, const Calculator& calc)
 //constructori
 
 ServiceSistem::ServiceSistem()
-    : numeClient("Necunoscut"), durataGarantieiLuni(0), costDiagnosticare(0.0), istoricInterveintii({}) {}
+    : numeClient("Necunoscut"), durataGarantieiLuni(0), costDiagnosticare(0.0), istoricInterveintii({}), gradPrioritate(1) {}
 
-ServiceSistem::ServiceSistem(std::string nume, int garantie, float pretdiag, std::vector<std::string> istoric)
-    : numeClient(nume), durataGarantieiLuni(garantie), costDiagnosticare(pretdiag), istoricInterveintii(istoric)
+ServiceSistem::ServiceSistem(std::string nume, int garantie, float pretdiag, std::vector<std::string> istoric, int prioritate)
+    : numeClient(nume), durataGarantieiLuni(garantie), costDiagnosticare(pretdiag), istoricInterveintii(istoric), gradPrioritate(prioritate)
 {
     if(this->durataGarantieiLuni < 0)
     {
@@ -178,6 +178,10 @@ ServiceSistem::ServiceSistem(std::string nume, int garantie, float pretdiag, std
     {
         this->costDiagnosticare = 0;
     }
+    if(this->gradPrioritate < 1)
+    {
+        this->gradPrioritate = 1;
+    }
 }
 
 ServiceSistem::ServiceSistem(const ServiceSistem& alt)
@@ -186,6 +190,7 @@ ServiceSistem::ServiceSistem(const ServiceSistem& alt)
     this->durataGarantieiLuni = alt.durataGarantieiLuni;
     this->costDiagnosticare = alt.costDiagnosticare;
     this->istoricInterveintii = alt.istoricInterveintii;
+    this->gradPrioritate = alt.gradPrioritate;
 }
 
 ServiceSistem& ServiceSistem::operator=(const ServiceSistem& alt)
@@ -199,6 +204,7 @@ ServiceSistem& ServiceSistem::operator=(const ServiceSistem& alt)
     this->durataGarantieiLuni = alt.durataGarantieiLuni;
     this->costDiagnosticare = alt.costDiagnosticare;
     this->istoricInterveintii = alt.istoricInterveintii;
+    this->gradPrioritate = alt.gradPrioritate;
 
     return *this;
 }
@@ -211,6 +217,8 @@ ServiceSistem::~ServiceSistem() {}
 std::string ServiceSistem::getNumeClient() const { return this->numeClient; }
 
 int ServiceSistem::getDurataGarantie() const { return this->durataGarantieiLuni; }
+
+int ServiceSistem::getGradPrioritate() const { return this->gradPrioritate; }
 
 float ServiceSistem::getCostDiagnosticare() const { return this->costDiagnosticare; }
 
@@ -258,4 +266,11 @@ std::ostream& operator<<(std::ostream& os, const ServiceSistem& s)
     os << "====================================";
     
     return os;
+}
+
+//supraincarcare operator <
+
+bool ServiceSistem::operator<(const ServiceSistem& alt) const
+{
+    return this->gradPrioritate < alt.gradPrioritate;
 }
